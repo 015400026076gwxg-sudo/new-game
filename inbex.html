@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎯 トイ・ストーリー・マニア</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--yellow:#FFD700;--yd:#C8940A;--red:#D42B2B;--blue:#1254A4;--green:#27A844;--wood:#7B4F2E;--cream:#FFF5D6;}
+body{font-family:'Lilita One',cursive;overflow:hidden;user-select:none;cursor:none;width:100vw;height:100vh;background:#0a1a4a;}
+.screen{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:1;transform:scale(1);transition:opacity .45s ease,transform .45s ease;pointer-events:all;}
+.screen.out{opacity:0;transform:scale(1.06);pointer-events:none;}
+.screen.hidden{display:none;}
+#bg{position:fixed;inset:0;z-index:0;transition:background 1.2s;background:linear-gradient(180deg,#0a0420 0%,#1a0a3a 30%,#2a1050 55%,#3d1a1a 75%,#2a1208 100%);}
+#bg::after{content:'';position:absolute;bottom:0;left:0;right:0;height:90px;background:repeating-linear-gradient(90deg,#5a3010 0px,#6b3d18 40px,#5a3010 80px);border-top:6px solid #3a1e08;}
+.cloud{display:none;}
+@keyframes lanternPulse{0%,100%{opacity:.6;transform:translate(-50%,-50%) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.3)}}
+.tent-stripe,.fence-post,.fence-rail{display:none;}
+#topbar{position:fixed;top:0;left:0;right:0;height:72px;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:linear-gradient(180deg,#A0682A,#7B4F2E 40%,#6A3F20);border-bottom:5px solid #3D1F08;box-shadow:0 4px 16px rgba(0,0,0,.5);}
+#topbar::before{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(0,0,0,0) 0px,rgba(0,0,0,0) 30px,rgba(0,0,0,.06) 30px,rgba(0,0,0,.06) 31px);}
+.nail{width:12px;height:12px;border-radius:50%;flex-shrink:0;background:radial-gradient(circle at 35% 35%,#d4c5a0,#8a7550 60%,#5a4a30);box-shadow:inset 0 1px 2px rgba(255,255,255,.3),0 1px 3px rgba(0,0,0,.5);}
+.nails-row{display:flex;gap:8px;align-items:center;}
+.flags{display:flex;align-items:flex-end;gap:2px;}
+.flag-tri{width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:20px solid;filter:drop-shadow(1px 1px 1px rgba(0,0,0,.4));}
+.hud-panel{background:linear-gradient(#1a1a1a,#111);border:3px solid var(--yd);border-radius:10px;padding:4px 16px;min-width:160px;text-align:center;box-shadow:0 0 12px rgba(255,200,0,.3),inset 0 0 8px rgba(0,0,0,.5);}
+.hud-label{font-family:'Nunito',sans-serif;font-size:10px;color:#aaa;letter-spacing:2px;text-transform:uppercase;margin-bottom:1px;}
+.hud-value{font-family:'Lilita One',cursive;font-size:28px;color:var(--yellow);text-shadow:0 0 10px rgba(255,200,0,.6),2px 2px 0 rgba(0,0,0,.8);line-height:1;}
+#player-name-hud{font-family:'Nunito',sans-serif;font-size:12px;color:rgba(255,255,255,.6);letter-spacing:1px;}
+.hud-timer{background:linear-gradient(#1a1a1a,#111);border:3px solid #555;border-radius:10px;padding:4px 16px;min-width:110px;text-align:center;box-shadow:inset 0 0 8px rgba(0,0,0,.5);transition:border-color .3s,box-shadow .3s;}
+.hud-timer .hud-value{color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.8);transition:color .3s,text-shadow .3s;}
+.hud-timer.urgent{border-color:#ff2222;box-shadow:0 0 14px rgba(255,0,0,.5),inset 0 0 8px rgba(0,0,0,.5);animation:tPulse .5s infinite;}
+.hud-timer.urgent .hud-value{color:#ff3333;text-shadow:0 0 12px rgba(255,0,0,.7),2px 2px 0 rgba(0,0,0,.8);}
+@keyframes tPulse{50%{transform:scale(1.07)}}
+#stage-label{position:fixed;top:82px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,var(--blue),#1a6ec9);border:3px solid var(--yellow);border-radius:30px;padding:6px 24px;color:var(--yellow);font-size:18px;z-index:201;opacity:0;transition:opacity .4s;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.5);}
+#stage-label.show{opacity:1;}
+#wii-status{position:fixed;top:80px;right:14px;background:rgba(0,0,0,.65);border:2px solid #555;border-radius:8px;padding:3px 10px;font-family:'Nunito',sans-serif;font-size:12px;color:#888;z-index:201;}
+#wii-status.connected{color:#44dd66;border-color:#44dd66;}
+#game-area{position:fixed;inset:0;top:72px;bottom:70px;z-index:5;overflow:hidden;}
+#bottom-bar{position:fixed;bottom:0;left:0;right:0;height:70px;z-index:200;background:linear-gradient(180deg,#6A3F20,#4A2C12 50%,#3A1E08);border-top:5px solid #3D1F08;box-shadow:0 -3px 12px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;gap:20px;}
+#bottom-bar::before{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(0,0,0,0) 0px,rgba(0,0,0,0) 30px,rgba(0,0,0,.07) 30px,rgba(0,0,0,.07) 31px);}
+.stage-indicator{display:flex;flex-direction:column;align-items:center;gap:4px;}
+.stage-pip{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.4);transition:all .4s;box-shadow:inset 0 1px 3px rgba(0,0,0,.5);}
+.stage-pip.active{background:var(--yellow);border-color:var(--yd);box-shadow:0 0 10px rgba(255,200,0,.7),inset 0 1px 3px rgba(255,255,255,.3);animation:pipGlow 1s infinite;}
+.stage-pip.done{background:var(--green);border-color:#1a7a32;box-shadow:0 0 6px rgba(40,200,80,.5);}
+@keyframes pipGlow{50%{box-shadow:0 0 16px rgba(255,200,0,.9),inset 0 1px 3px rgba(255,255,255,.3)}}
+.stage-pip-label{font-family:'Nunito',sans-serif;font-size:10px;color:rgba(255,255,255,.5);}
+.stage-indicator.active .stage-pip-label{color:var(--yellow);}
+.stage-indicator.done .stage-pip-label{color:var(--green);}
+.target{position:absolute;cursor:none;pointer-events:all;filter:drop-shadow(2px 3px 4px rgba(0,0,0,.5));animation:bobFloat ease-in-out infinite;}
+@keyframes bobFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.target.hit{animation:popOut .35s ease forwards;pointer-events:none;}
+@keyframes popOut{0%{transform:scale(1) rotate(0deg);opacity:1}50%{transform:scale(1.5) rotate(15deg);opacity:.8}100%{transform:scale(0) rotate(30deg);opacity:0}}
+.target-pole{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);width:6px;height:24px;background:linear-gradient(90deg,#a07040,#c89060 50%,#a07040);border-radius:3px;}
+.walker{position:absolute;pointer-events:all;cursor:none;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(2px 4px 5px rgba(0,0,0,.5));}
+.walker-char{font-size:100px;line-height:1;animation:walkerBob .6s ease-in-out infinite;}
+@keyframes walkerBob{0%,100%{transform:translateY(0) scaleX(1)}50%{transform:translateY(-5px) scaleX(1)}}
+.walker-sign{background:linear-gradient(180deg,#fff5d6,#ffe090);border:4px solid #c8940a;border-radius:14px;padding:18px 10px;font-size:22px;font-family:'Lilita One',cursive;color:#7a3a00;box-shadow:0 3px 8px rgba(0,0,0,.4);white-space:nowrap;margin-top:-4px;}
+.walker.hit .walker-char{animation:walkerPop .4s forwards;}
+@keyframes walkerPop{0%{transform:scale(1) rotate(0)}30%{transform:scale(1.4) rotate(-10deg)}100%{transform:scale(0) rotate(20deg);opacity:0}}
+.shelf-row{position:absolute;left:0;right:0;display:flex;justify-content:space-around;align-items:flex-end;}
+.shelf-board{position:absolute;left:-10px;right:-10px;bottom:-8px;height:18px;background:linear-gradient(180deg,#c89060,#a07040);border-radius:4px;box-shadow:0 4px 8px rgba(0,0,0,.4);}
+.shelf-target{display:flex;flex-direction:column;align-items:center;cursor:none;pointer-events:all;filter:drop-shadow(1px 2px 3px rgba(0,0,0,.4));animation:shelfBob ease-in-out infinite;}
+@keyframes shelfBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.shelf-target.hit{animation:popOut .35s forwards;pointer-events:none;}
+.shelf-emoji{font-size:52px;line-height:1;}
+.shelf-pts{font-family:'Lilita One',cursive;font-size:14px;color:var(--yellow);text-shadow:1px 1px 0 #000;}
+.score-popup{position:fixed;font-family:'Lilita One',cursive;font-size:30px;pointer-events:none;z-index:80;animation:scoreFloat .9s ease forwards;text-shadow:2px 2px 0 #000,-1px -1px 0 #000;white-space:nowrap;}
+@keyframes scoreFloat{0%{transform:translateY(0) scale(.8);opacity:1}20%{transform:translateY(-10px) scale(1.2);opacity:1}100%{transform:translateY(-65px) scale(.9);opacity:0}}
+.shoot-burst{position:fixed;pointer-events:none;z-index:90;transform:translate(-50%,-50%);animation:burstAnim .35s forwards;}
+.shoot-burst svg{width:48px;height:48px;}
+@keyframes burstAnim{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}60%{transform:translate(-50%,-50%) scale(1.1);opacity:.9}100%{transform:translate(-50%,-50%) scale(1.4);opacity:0}}
+#cursor{position:fixed;pointer-events:none;z-index:999;transform:translate(-50%,-50%);}
+#cursor svg{width:44px;height:44px;}
+#cursor.shooting svg{animation:cShoot .15s ease;}
+@keyframes cShoot{0%{transform:scale(1)}50%{transform:scale(.75)}100%{transform:scale(1)}}
+#countdown-overlay{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);}
+#countdown-overlay.show{display:flex;}
+#countdown-num{font-size:200px;color:var(--yellow);text-shadow:6px 6px 0 rgba(0,0,0,.6),0 0 40px rgba(255,200,0,.5);animation:cdPop .5s ease;}
+@keyframes cdPop{0%{transform:scale(2.5);opacity:0}60%{transform:scale(.9)}100%{transform:scale(1);opacity:1}}
+
+/* ── S1 TITLE ── */
+#s-title{background:linear-gradient(160deg,#0A3D8F,#1565C0 40%,#0A3D8F);overflow:hidden;z-index:110;}
+#s-title::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:
+    repeating-linear-gradient(90deg,#FFD700 0px,#FFD700 12px,transparent 12px,transparent 24px) top/100% 18px no-repeat,
+    repeating-linear-gradient(90deg,#FFD700 0px,#FFD700 12px,transparent 12px,transparent 24px) bottom/100% 18px no-repeat,
+    repeating-linear-gradient(0deg,#FFD700 0px,#FFD700 12px,transparent 12px,transparent 24px) left/18px 100% no-repeat,
+    repeating-linear-gradient(0deg,#FFD700 0px,#FFD700 12px,transparent 12px,transparent 24px) right/18px 100% no-repeat;}
+.title-inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:18px;}
+.bulb-row{display:flex;gap:10px;}
+.bulb{width:18px;height:18px;border-radius:50%;animation:bulbBlink 1.2s ease-in-out infinite;}
+.bulb:nth-child(even){animation-delay:.6s;}
+@keyframes bulbBlink{0%,100%{opacity:1;box-shadow:0 0 10px currentColor}50%{opacity:.3;box-shadow:none}}
+.logo-carnival{font-size:clamp(13px,2vw,20px);color:var(--cream);letter-spacing:5px;text-transform:uppercase;display:block;margin-bottom:6px;}
+.logo-main{font-size:clamp(52px,9vw,100px);display:block;letter-spacing:-1px;background:linear-gradient(180deg,#FFF176,#FFD700 45%,#FF8F00);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(4px 4px 0 rgba(0,0,0,.7));animation:logoBounce 2s ease-in-out infinite;}
+@keyframes logoBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.logo-mania{font-size:clamp(28px,5vw,56px);color:#ff5555;text-shadow:3px 3px 0 rgba(0,0,0,.6);display:block;margin-top:-4px;}
+.logo-stars{display:flex;justify-content:center;gap:6px;font-size:20px;margin-top:4px;animation:starsF 1.5s ease-in-out infinite;}
+@keyframes starsF{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.press-start{font-size:clamp(18px,2.5vw,28px);color:#fff;letter-spacing:3px;animation:blink 1s step-end infinite;text-shadow:2px 2px 0 rgba(0,0,0,.5);cursor:pointer;background:none;border:none;font-family:'Lilita One',cursive;}
+@keyframes blink{50%{opacity:0}}
+.wii-link{font-family:'Nunito',sans-serif;font-size:13px;color:rgba(255,255,255,.65);background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:7px 16px;cursor:pointer;}
+.wii-link:hover{background:rgba(255,255,255,.1);}
+
+/* ── S-PLAYER-COUNT ── */
+#s-player-count{background:linear-gradient(160deg,#0A3D8F,#1565C0 40%,#0A3D8F);overflow:hidden;z-index:110;}
+#s-player-count::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:
+    repeating-linear-gradient(90deg,#FFD700 0px,#FFD700 12px,transparent 12px,transparent 24px) top/100% 18px no-repeat,
+    repeating-linear-gradient(90deg,#FFD700 0px,#FFD700 12px,transparent 12px,transparent 24px) bottom/100% 18px no-repeat,
+    repeating-linear-gradient(0deg,#FFD700 0px,#FFD700 12px,transparent 12px,transparent 24px) left/18px 100% no-repeat,
+    repeating-linear-gradient(0deg,#FFD700 0px,#FFD700 12px,transparent 12px,transparent 24px) right/18px 100% no-repeat;}
+.pc-inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:28px;}
+.pc-title{font-size:clamp(28px,5vw,52px);color:var(--yellow);text-shadow:3px 3px 0 rgba(0,0,0,.6);text-align:center;}
+.pc-btns{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;}
+.pc-btn{font-family:'Lilita One',cursive;font-size:36px;padding:20px 40px;border-radius:20px;border:none;cursor:pointer;background:linear-gradient(180deg,#FFE040,#FFB300);color:#5a2d00;box-shadow:0 6px 0 #a07000,0 8px 20px rgba(0,0,0,.5);transition:all .1s;min-width:140px;}
+.pc-btn:hover{transform:translateY(-3px);box-shadow:0 9px 0 #a07000;}
+.pc-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #a07000;}
+
+/* ── S2 NAME ── */
+#s-name{background:linear-gradient(160deg,#0A3D8F,#1565C0 40%,#0A3D8F);overflow:hidden;z-index:110;}
+#s-name::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:
+    repeating-linear-gradient(90deg,#FFD700 0px,#FFD700 12px,transparent 12px,transparent 24px) top/100% 18px no-repeat,
+    repeating-linear-gradient(90deg,#FFD700 0px,#FFD700 12px,transparent 12px,transparent 24px) bottom/100% 18px no-repeat,
+    repeating-linear-gradient(0deg,#FFD700 0px,#FFD700 12px,transparent 12px,transparent 24px) left/18px 100% no-repeat,
+    repeating-linear-gradient(0deg,#FFD700 0px,#FFD700 12px,transparent 12px,transparent 24px) right/18px 100% no-repeat;}
+.name-inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:600px;width:95%;}
+.name-title{font-size:clamp(20px,3.5vw,34px);color:var(--yellow);text-shadow:2px 2px 0 rgba(0,0,0,.6);text-align:center;}
+.name-box-wrap{background:rgba(0,0,0,.5);border:3px solid var(--yellow);border-radius:14px;padding:12px 20px;width:100%;text-align:center;}
+/* multi-player name cards */
+#multi-name-container{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;padding:4px 0;}
+.name-card{display:flex;flex-direction:column;align-items:center;gap:6px;}
+.name-card-label{font-family:'Nunito',sans-serif;font-size:13px;color:rgba(255,255,255,.7);letter-spacing:1px;}
+.name-card-text{font-size:clamp(20px,3vw,30px);color:var(--yellow);text-shadow:1px 1px 0 rgba(0,0,0,.6);letter-spacing:2px;background:rgba(0,0,0,.4);border:3px solid transparent;border-radius:10px;padding:8px 14px;min-width:120px;min-height:52px;text-align:center;transition:border-color .2s;}
+.name-card-text.active-input{border-color:var(--yellow);box-shadow:0 0 12px rgba(255,200,0,.4);}
+#name-cursor-blink{display:inline-block;width:3px;height:.85em;background:var(--yellow);vertical-align:bottom;margin-left:2px;animation:blink .8s step-end infinite;}
+.name-hint{font-family:'Nunito',sans-serif;font-size:11px;color:rgba(255,255,255,.4);margin-top:4px;}
+.vkb{width:100%;}
+.vkb-row{display:flex;justify-content:center;gap:4px;margin-bottom:4px;}
+.vkb-key{font-family:'Lilita One',cursive;font-size:16px;background:linear-gradient(180deg,#3a6fd8,#1a4aa8);color:#fff;border:2px solid rgba(255,255,255,.2);border-radius:8px;width:40px;height:40px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 rgba(0,0,0,.4);transition:all .08s;-webkit-tap-highlight-color:transparent;}
+.vkb-key:active,.vkb-key.pressed{transform:translateY(3px);box-shadow:0 0 0 rgba(0,0,0,.4);}
+.vkb-key.wide{width:76px;font-size:13px;}
+.vkb-key.red{background:linear-gradient(180deg,#e04040,#a02020);}
+
+/* ── S3 SELECT GAME ── */
+#s-select{background:linear-gradient(160deg,#1a3a00,#2a6010 40%,#1a3a00);z-index:110;}
+.select-title{font-size:clamp(24px,4vw,42px);color:var(--yellow);text-shadow:3px 3px 0 rgba(0,0,0,.6);text-align:center;margin-bottom:8px;}
+.select-sub{font-family:'Nunito',sans-serif;font-size:15px;color:rgba(255,255,255,.7);margin-bottom:20px;}
+.game-cards{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;}
+.game-card{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:3px solid rgba(255,255,255,.3);border-radius:20px;padding:24px 22px;width:240px;text-align:center;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;}
+.game-card::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.08),transparent);opacity:0;transition:opacity .2s;}
+.game-card:hover{border-color:var(--yellow);transform:translateY(-6px);box-shadow:0 12px 30px rgba(0,0,0,.5),0 0 20px rgba(255,200,0,.2);}
+.game-card:hover::before{opacity:1;}
+.game-card-icon{font-size:60px;margin-bottom:10px;display:block;}
+.game-card-title{font-size:22px;color:var(--yellow);margin-bottom:6px;}
+.game-card-desc{font-family:'Nunito',sans-serif;font-size:13px;color:rgba(255,255,255,.7);line-height:1.5;}
+.card-badge{position:absolute;top:10px;right:10px;background:var(--red);color:#fff;font-size:12px;padding:2px 8px;border-radius:10px;}
+
+/* ── S4 DIFFICULTY ── */
+#s-diff{background:linear-gradient(160deg,#2a0a3a,#4a1a6a 40%,#2a0a3a);z-index:110;}
+.diff-title{font-size:clamp(22px,4vw,40px);color:var(--yellow);text-shadow:3px 3px 0 rgba(0,0,0,.6);margin-bottom:6px;}
+.diff-sub{font-family:'Nunito',sans-serif;font-size:15px;color:rgba(255,255,255,.7);margin-bottom:22px;}
+.diff-cards{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;}
+.diff-card{border:3px solid;border-radius:16px;padding:20px 24px;min-width:150px;text-align:center;cursor:pointer;transition:all .2s;}
+.diff-card:hover{transform:translateY(-5px);box-shadow:0 10px 25px rgba(0,0,0,.5);}
+.diff-card .diff-icon{font-size:44px;margin-bottom:8px;}
+.diff-card .diff-name{font-size:22px;margin-bottom:4px;}
+.diff-card .diff-desc{font-family:'Nunito',sans-serif;font-size:12px;opacity:.8;line-height:1.4;}
+.diff-easy{background:rgba(39,168,68,.15);border-color:#27A844;color:#6dffa0;}
+.diff-easy:hover{background:rgba(39,168,68,.3);}
+.diff-normal{background:rgba(255,200,0,.12);border-color:#FFD700;color:#FFD700;}
+.diff-normal:hover{background:rgba(255,200,0,.25);}
+.diff-hard{background:rgba(220,50,50,.15);border-color:#E63946;color:#ff8888;}
+.diff-hard:hover{background:rgba(220,50,50,.3);}
+
+/* ── S5 OPENING ── */
+#s-opening{background:#000;z-index:110;}
+.curtain-wrap{position:absolute;inset:0;z-index:10;pointer-events:none;}
+.curtain-l,.curtain-r{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(90deg,#8B0000,#C0392B 40%,#8B0000);transition:transform 1.2s cubic-bezier(.68,-.3,.27,1.3);}
+.curtain-l{left:0;}.curtain-r{right:0;}
+.curtain-l::after{content:'';position:absolute;right:0;top:0;bottom:0;width:12px;background:repeating-linear-gradient(180deg,#FFD700 0px,#FFD700 8px,#b8860b 8px,#b8860b 16px);}
+.curtain-r::before{content:'';position:absolute;left:0;top:0;bottom:0;width:12px;background:repeating-linear-gradient(180deg,#FFD700 0px,#FFD700 8px,#b8860b 8px,#b8860b 16px);}
+.curtain-l.open{transform:translateX(-100%);}.curtain-r.open{transform:translateX(100%);}
+.opening-content{position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;}
+.opening-welcome{font-size:clamp(18px,3vw,30px);color:rgba(255,255,255,.7);letter-spacing:3px;animation:fadeUp .6s ease forwards;opacity:0;}
+.opening-name{font-size:clamp(40px,7vw,80px);color:var(--yellow);text-shadow:4px 4px 0 rgba(0,0,0,.6),0 0 30px rgba(255,200,0,.4);animation:fadeUp .6s .3s ease forwards;opacity:0;}
+.opening-mode{font-size:clamp(16px,2.5vw,26px);color:#88ccff;animation:fadeUp .6s .5s ease forwards;opacity:0;}
+.opening-ready{font-size:clamp(22px,4vw,44px);color:#ff6666;text-shadow:3px 3px 0 rgba(0,0,0,.6);animation:fadeUp .6s .6s ease forwards;opacity:0;}
+@keyframes fadeUp{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* ── S6 RANKING ── */
+#s-ranking{background:linear-gradient(160deg,#0a0a2e,#1a1a5e 40%,#0a0a2e);z-index:110;overflow:hidden;}
+.rank-title{font-size:clamp(28px,5vw,52px);background:linear-gradient(180deg,#FFF176,#FFD700 50%,#FF8F00);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(2px 3px 0 rgba(0,0,0,.6));text-align:center;margin-bottom:4px;}
+.rank-sub{font-family:'Nunito',sans-serif;font-size:13px;color:rgba(255,255,255,.5);margin-bottom:16px;text-align:center;}
+.rank-table-wrap{width:min(700px,92vw);background:rgba(0,0,0,.4);border:2px solid rgba(255,200,0,.3);border-radius:16px;overflow:hidden;}
+.rank-table{width:100%;border-collapse:collapse;}
+.rank-table th{background:rgba(255,200,0,.15);color:var(--yellow);font-size:13px;padding:10px 12px;text-align:left;border-bottom:2px solid rgba(255,200,0,.3);letter-spacing:1px;}
+.rank-table td{padding:10px 12px;font-family:'Nunito',sans-serif;font-size:15px;border-bottom:1px solid rgba(255,255,255,.08);color:#fff;transition:background .2s;}
+.rank-table tr:hover td{background:rgba(255,255,255,.05);}
+.rank-table .rank-1 td{color:#FFD700;font-weight:700;}
+.rank-table .rank-2 td{color:#C0C0C0;}
+.rank-table .rank-3 td{color:#CD7F32;}
+.rank-medal{font-size:20px;}
+.rank-tap-hint{font-family:'Nunito',sans-serif;font-size:14px;color:rgba(255,255,255,.5);animation:blink 1.2s step-end infinite;margin-top:16px;}
+.rank-empty{font-family:'Nunito',sans-serif;font-size:16px;color:rgba(255,255,255,.4);padding:30px;text-align:center;}
+.rank-tabs-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:12px;}
+.rank-mode-tabs,.rank-diff-tabs{display:flex;gap:8px;}
+.rank-mode-tab,.rank-diff-tab{font-family:'Lilita One',cursive;font-size:14px;padding:7px 22px;border-radius:50px;border:2px solid rgba(255,200,0,.4);background:rgba(0,0,0,.4);color:rgba(255,255,255,.6);cursor:pointer;transition:all .15s;letter-spacing:.5px;}
+.rank-mode-tab.active{background:linear-gradient(180deg,#FF8C00,#e65c00);border-color:#FF8C00;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.4);}
+.rank-diff-tab.active[data-diff="easy"]{background:linear-gradient(180deg,#4caf50,#2e7d32);border-color:#4caf50;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.4);}
+.rank-diff-tab.active[data-diff="normal"]{background:linear-gradient(180deg,#FFD700,#f9a800);border-color:#FFD700;color:#5a2d00;box-shadow:0 3px 0 rgba(0,0,0,.4);}
+.rank-diff-tab.active[data-diff="hard"]{background:linear-gradient(180deg,#e53935,#b71c1c);border-color:#e53935;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.4);}
+
+/* ── S7 THANKS ── */
+#s-thanks{background:radial-gradient(ellipse at center,#1a3a8f,#0a1a4a 60%,#060e2a);z-index:110;overflow:hidden;}
+.thanks-fw{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.firework{position:absolute;font-size:28px;animation:fwFloat linear infinite;opacity:.8;}
+@keyframes fwFloat{0%{transform:translateY(100vh) rotate(0);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(-20px) rotate(360deg);opacity:0}}
+.thanks-inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;}
+.thanks-result-title{font-size:clamp(28px,5vw,52px);background:linear-gradient(180deg,#FFF176,#FFD700 50%,#FF8F00);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(2px 3px 0 rgba(0,0,0,.6));}
+#thanks-player{font-size:clamp(16px,2.5vw,24px);color:rgba(255,255,255,.7);letter-spacing:2px;}
+#thanks-score{font-size:clamp(56px,10vw,100px);color:var(--yellow);text-shadow:4px 4px 0 rgba(0,0,0,.6),0 0 30px rgba(255,200,0,.4);line-height:1;}
+#thanks-rank{font-size:clamp(18px,3vw,34px);padding:8px 32px;border-radius:50px;border:3px solid;text-shadow:1px 1px 0 rgba(0,0,0,.4);}
+#thanks-stats{font-family:'Nunito',sans-serif;font-size:15px;color:rgba(255,255,255,.7);background:rgba(0,0,0,.3);border-radius:10px;padding:10px 22px;}
+.thanks-msg{font-size:clamp(20px,3.5vw,36px);color:#88ffcc;text-shadow:2px 2px 0 rgba(0,0,0,.5);animation:fadeUp .7s ease forwards;}
+.thanks-tap{font-family:'Nunito',sans-serif;font-size:16px;color:rgba(255,255,255,.5);animation:blink 1.2s step-end infinite;margin-top:8px;}
+
+.btn-c{font-family:'Lilita One',cursive;border:none;border-radius:50px;cursor:pointer;letter-spacing:1px;transition:all .1s;text-shadow:1px 1px 0 rgba(0,0,0,.3);}
+.btn-y{font-size:24px;padding:13px 48px;background:linear-gradient(180deg,#FFE040,#FFB300);color:#5a2d00;box-shadow:0 6px 0 #a07000,0 8px 20px rgba(0,0,0,.5);}
+.btn-y:hover{transform:translateY(-3px);box-shadow:0 9px 0 #a07000,0 12px 24px rgba(0,0,0,.5);}
+.btn-y:active{transform:translateY(4px);box-shadow:0 2px 0 #a07000;}
+.btn-b{font-size:18px;padding:10px 36px;background:linear-gradient(180deg,#4A90D9,#1565C0);color:#fff;box-shadow:0 5px 0 #0a3070;}
+.btn-b:hover{transform:translateY(-2px);box-shadow:0 7px 0 #0a3070;}
+.btn-b:active{transform:translateY(3px);box-shadow:0 2px 0 #0a3070;}
+
+/* ── SETTINGS PANEL (メモ帳) ── */
+#settings-btn{position:fixed;top:8px;right:14px;z-index:400;font-family:'Lilita One',cursive;font-size:14px;padding:6px 14px;border-radius:20px;border:2px solid rgba(255,200,0,.5);background:rgba(0,0,0,.55);color:rgba(255,255,255,.8);cursor:pointer;letter-spacing:1px;transition:all .15s;}
+#settings-btn:hover{background:rgba(255,200,0,.15);border-color:#FFD700;color:#FFD700;}
+#settings-overlay{display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.7);align-items:center;justify-content:center;pointer-events:none;}
+#settings-overlay.open{display:flex;pointer-events:all;}
+#settings-panel{background:#fdf6e3;border-radius:12px;width:min(680px,96vw);max-height:88vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 8px 40px rgba(0,0,0,.7),4px 4px 0 #c8a86a;border:3px solid #c8a86a;font-family:'Nunito',sans-serif;}
+#settings-header{background:linear-gradient(180deg,#c8a86a,#a07840);padding:10px 18px;display:flex;align-items:center;justify-content:space-between;}
+#settings-header h2{font-family:'Lilita One',cursive;font-size:20px;color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.4);margin:0;}
+#settings-close{background:none;border:none;font-size:22px;cursor:pointer;color:#fff;line-height:1;padding:0 4px;}
+#settings-close:hover{color:#ffe090;}
+#settings-body{overflow-y:auto;padding:16px 18px;flex:1;background:#fdf6e3;
+  background-image:repeating-linear-gradient(transparent,transparent 27px,#d0c0a0 27px,#d0c0a0 28px);
+  background-size:100% 28px;background-position:0 4px;}
+.s-section{margin-bottom:20px;}
+.s-section-title{font-family:'Lilita One',cursive;font-size:15px;color:#7a4a10;border-bottom:2px solid #c8a86a;padding-bottom:4px;margin-bottom:10px;}
+.s-row{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px dotted #d4b880;flex-wrap:wrap;}
+.s-row:last-child{border-bottom:none;}
+.s-char{font-size:26px;width:34px;text-align:center;flex-shrink:0;}
+.s-label{font-size:13px;color:#5a3a10;flex:1;min-width:80px;}
+.s-field{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:110px;}
+.s-field-label{font-size:10px;color:#a07840;letter-spacing:.5px;text-transform:uppercase;}
+.s-field input[type=range]{width:100px;accent-color:#c8940a;height:4px;}
+.s-field .s-val{font-family:'Lilita One',cursive;font-size:13px;color:#7a4a10;min-width:40px;text-align:center;}
+.s-diff-tabs{display:flex;gap:6px;margin-bottom:14px;}
+.s-diff-tab{font-family:'Lilita One',cursive;font-size:13px;padding:5px 14px;border-radius:20px;border:2px solid #c8a86a;background:#fffbe8;color:#7a4a10;cursor:pointer;transition:all .1s;}
+.s-diff-tab.active{background:#c8940a;color:#fff;border-color:#a07020;}
+.s-reset-row{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;}
+.s-btn{font-family:'Lilita One',cursive;font-size:13px;padding:6px 16px;border-radius:20px;border:none;cursor:pointer;}
+.s-btn-reset{background:#e04040;color:#fff;}
+.s-btn-reset:hover{background:#c02020;}
+.s-btn-save{background:#27a844;color:#fff;}
+.s-btn-save:hover{background:#1a7a32;}
+.s-saved-msg{font-size:12px;color:#27a844;opacity:0;transition:opacity .3s;}
+.s-saved-msg.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<div id="bg"></div>
+<canvas id="stars-canvas" style="position:fixed;inset:0;z-index:1;pointer-events:none;"></canvas>
+<svg id="yatai-frame" style="position:fixed;inset:0;z-index:2;pointer-events:none;width:100%;height:100%;" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="60" width="1200" height="560" fill="#3d1a08" opacity=".7"/>
+  <rect x="0" y="60" width="1200" height="16" fill="#2a0e04"/>
+  <rect x="30" y="60" width="28" height="570" fill="#5a2e0a" rx="4"/>
+  <rect x="1142" y="60" width="28" height="570" fill="#5a2e0a" rx="4"/>
+  <rect x="390" y="60" width="18" height="570" fill="#4a2408" rx="3" opacity=".7"/>
+  <rect x="792" y="60" width="18" height="570" fill="#4a2408" rx="3" opacity=".7"/>
+  <rect x="58" y="200" width="1084" height="14" fill="#7a4018" rx="3"/>
+  <rect x="58" y="360" width="1084" height="14" fill="#7a4018" rx="3"/>
+  <rect x="58" y="500" width="1084" height="14" fill="#7a4018" rx="3"/>
+  <rect x="58"  y="60" width="55" height="90" fill="#c0392b" rx="0 0 8 8"/>
+  <rect x="123" y="60" width="55" height="80" fill="#e8c53a" rx="0 0 8 8"/>
+  <rect x="188" y="60" width="55" height="90" fill="#2980b9" rx="0 0 8 8"/>
+  <rect x="253" y="60" width="55" height="80" fill="#c0392b" rx="0 0 8 8"/>
+  <rect x="318" y="60" width="55" height="90" fill="#e8c53a" rx="0 0 8 8"/>
+  <rect x="413" y="60" width="55" height="80" fill="#2980b9" rx="0 0 8 8"/>
+  <rect x="478" y="60" width="55" height="90" fill="#c0392b" rx="0 0 8 8"/>
+  <rect x="543" y="60" width="55" height="80" fill="#e8c53a" rx="0 0 8 8"/>
+  <rect x="608" y="60" width="55" height="90" fill="#2980b9" rx="0 0 8 8"/>
+  <rect x="673" y="60" width="55" height="80" fill="#c0392b" rx="0 0 8 8"/>
+  <rect x="738" y="60" width="55" height="90" fill="#e8c53a" rx="0 0 8 8"/>
+  <rect x="813" y="60" width="55" height="80" fill="#2980b9" rx="0 0 8 8"/>
+  <rect x="878" y="60" width="55" height="90" fill="#c0392b" rx="0 0 8 8"/>
+  <rect x="943" y="60" width="55" height="80" fill="#e8c53a" rx="0 0 8 8"/>
+  <rect x="1008" y="60" width="55" height="90" fill="#2980b9" rx="0 0 8 8"/>
+  <rect x="1073" y="60" width="55" height="80" fill="#c0392b" rx="0 0 8 8"/>
+  <line x1="58" y1="76" x2="1142" y2="76" stroke="#5a3010" stroke-width="2"/>
+  <g id="lanterns"></g>
+  <rect x="0" y="610" width="1200" height="90" fill="#5a2e0a"/>
+  <rect x="0" y="608" width="1200" height="8" fill="#3a1e06"/>
+  <rect x="0" y="618" width="1200" height="6" fill="#7a4020" opacity=".5"/>
+  <rect x="0" y="638" width="1200" height="6" fill="#7a4020" opacity=".5"/>
+  <rect x="0" y="658" width="1200" height="6" fill="#7a4020" opacity=".5"/>
+</svg>
+<div id="lantern-glow-layer" style="position:fixed;inset:0;z-index:2;pointer-events:none;"></div>
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <div class="nails-row"><div class="nail"></div><div class="flags"><div class="flag-tri" style="border-top-color:#E63946"></div><div class="flag-tri" style="border-top-color:#FFD700"></div><div class="flag-tri" style="border-top-color:#2DC653"></div><div class="flag-tri" style="border-top-color:#4A90D9"></div><div class="flag-tri" style="border-top-color:#E63946"></div></div><div class="nail"></div></div>
+  <div style="display:flex;gap:12px;align-items:center">
+    <div class="hud-panel"><div class="hud-label">SCORE</div><div class="hud-value" id="score-display">0</div><div id="player-name-hud"></div></div>
+    <div class="hud-timer" id="timer-display"><div class="hud-label">TIME</div><div class="hud-value" id="timer-value">60</div></div>
+  </div>
+  <div class="nails-row"><div class="nail"></div><div class="flags"><div class="flag-tri" style="border-top-color:#4A90D9"></div><div class="flag-tri" style="border-top-color:#2DC653"></div><div class="flag-tri" style="border-top-color:#FFD700"></div><div class="flag-tri" style="border-top-color:#E63946"></div><div class="flag-tri" style="border-top-color:#4A90D9"></div></div><div class="nail"></div></div>
+</div>
+<div id="stage-label">🌟 Stage</div>
+<div id="wii-status">🎮 Wiiリモコン: 未接続</div>
+<div id="game-area"></div>
+<div id="bottom-bar">
+  <div class="stage-indicator active" id="ind-0"><div class="stage-pip active" id="pip-0"></div><div class="stage-pip-label">1</div></div>
+  <div class="stage-indicator" id="ind-1"><div class="stage-pip" id="pip-1"></div><div class="stage-pip-label">2</div></div>
+  <div class="stage-indicator" id="ind-2"><div class="stage-pip" id="pip-2"></div><div class="stage-pip-label">3</div></div>
+  <div class="stage-indicator" id="ind-3"><div class="stage-pip" id="pip-3"></div><div class="stage-pip-label">4</div></div>
+  <div class="stage-indicator" id="ind-4"><div class="stage-pip" id="pip-4"></div><div class="stage-pip-label">5</div></div>
+</div>
+<!-- SETTINGS BUTTON (hidden - press S+E+T simultaneously to open) -->
+<button id="settings-btn" style="display:none">⚙️ 設定</button>
+
+<!-- SETTINGS PANEL -->
+<div id="settings-overlay">
+  <div id="settings-panel">
+    <div id="settings-header">
+      <h2>📝 ゲーム設定メモ帳</h2>
+      <button id="settings-close">✕</button>
+    </div>
+    <div id="settings-body">
+
+      <!-- 難易度タブ -->
+      <div class="s-section">
+        <div class="s-section-title">⚙️ 難易度ごとの基本設定</div>
+        <div class="s-diff-tabs">
+          <div class="s-diff-tab active" data-d="easy">🌱 やさしい</div>
+          <div class="s-diff-tab" data-d="normal">⭐ ふつう</div>
+          <div class="s-diff-tab" data-d="hard">🔥 むずかしい</div>
+        </div>
+        <div id="diff-settings-area"></div>
+      </div>
+
+      <!-- 屋台キャラ設定 -->
+      <div class="s-section">
+        <div class="s-section-title">🏮 屋台モード：各キャラの出現率・移動速度</div>
+        <div id="yatai-char-settings"></div>
+      </div>
+
+      <!-- 棚アイテム設定 -->
+      <div class="s-section">
+        <div class="s-section-title">🎯 棚モード：各アイテムの出現率</div>
+        <div id="shelf-item-settings"></div>
+      </div>
+
+      <!-- コメント設定 -->
+      <div class="s-section">
+        <div class="s-section-title">💬 スコア画面のコメント編集</div>
+        <div class="s-diff-tabs" id="comment-diff-tabs">
+          <div class="s-diff-tab active" data-cd="easy">🌱 やさしい</div>
+          <div class="s-diff-tab" data-cd="normal">⭐ ふつう</div>
+          <div class="s-diff-tab" data-cd="hard">🔥 むずかしい</div>
+        </div>
+        <div id="comment-edit-area"></div>
+        <div style="font-size:11px;color:#a07840;margin-top:6px;">※ 絵文字も使えます。スコアのしきい値はそのままです。</div>
+      </div>
+
+      <div class="s-reset-row">
+        <span class="s-saved-msg" id="s-saved-msg">✅ 保存しました！</span>
+        <button class="s-btn s-btn-reset" id="s-btn-reset">🔄 デフォルトに戻す</button>
+        <button class="s-btn s-btn-save" id="s-btn-save">💾 保存して閉じる</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="cursor"><svg viewBox="0 0 44 44" fill="none"><circle cx="22" cy="22" r="14" stroke="white" stroke-width="2" stroke-opacity=".9"/><circle cx="22" cy="22" r="3" fill="#ff2200"/><line x1="22" y1="2" x2="22" y2="12" stroke="white" stroke-width="2"/><line x1="22" y1="32" x2="22" y2="42" stroke="white" stroke-width="2"/><line x1="2" y1="22" x2="12" y2="22" stroke="white" stroke-width="2"/><line x1="32" y1="22" x2="42" y2="22" stroke="white" stroke-width="2"/></svg></div>
+<div id="countdown-overlay"><div id="countdown-num">3</div></div>
+
+<!-- S1 TITLE -->
+<div class="screen" id="s-title">
+  <div class="title-inner">
+    <div class="bulb-row"><div class="bulb" style="background:#ff4444;color:#ff4444"></div><div class="bulb" style="background:#FFD700;color:#FFD700"></div><div class="bulb" style="background:#44ff88;color:#44ff88"></div><div class="bulb" style="background:#4488ff;color:#4488ff"></div><div class="bulb" style="background:#ff44ff;color:#ff44ff"></div><div class="bulb" style="background:#ff4444;color:#ff4444"></div><div class="bulb" style="background:#FFD700;color:#FFD700"></div><div class="bulb" style="background:#44ff88;color:#44ff88"></div></div>
+    <div style="text-align:center;line-height:1"><span class="logo-carnival">🎪 Carnival Game 🎪</span><span class="logo-main">TOY STORY</span><span class="logo-mania">🎯 MANIA! 🎯</span><div class="logo-stars">⭐ ⭐ ⭐ ⭐ ⭐</div></div>
+    <button class="press-start" id="press-start-btn">▶ PRESS START ◀</button>
+    <button class="btn-c btn-b wii-link" id="wii-btn">🎮 Wiiリモコンを接続</button>
+  </div>
+</div>
+
+<!-- PLAYER COUNT -->
+<div class="screen hidden" id="s-player-count">
+  <div class="pc-inner">
+    <div class="pc-title">🎮 プレイ人数を選んでね！</div>
+    <div class="pc-btns">
+      <button class="pc-btn" data-count="1">1人</button>
+      <button class="pc-btn" data-count="2">2人</button>
+      <button class="pc-btn" data-count="3">3人</button>
+      <button class="pc-btn" data-count="4">4人</button>
+    </div>
+  </div>
+</div>
+
+<!-- S2 NAME -->
+<div class="screen hidden" id="s-name">
+  <div class="name-inner">
+    <div class="name-title" id="name-screen-title">🎟 プレイヤー名を入力！</div>
+    <div class="name-box-wrap">
+      <div id="multi-name-container"></div>
+      <div class="name-hint">キーボードか下のボタンで（最大8文字）・Enterで次へ</div>
+    </div>
+    <div class="vkb" id="vkb"><div class="vkb-row" id="vkb-r1"></div><div class="vkb-row" id="vkb-r2"></div><div class="vkb-row" id="vkb-r3"></div><div class="vkb-row"><div class="vkb-key wide red" data-key="BS">⌫ DEL</div><div class="vkb-key" style="width:100px;font-size:13px" data-key="SPACE">スペース</div></div></div>
+    <button class="btn-c btn-y" id="name-ok-btn" style="font-size:22px;padding:12px 44px">🚀 次へ / 決定！</button>
+  </div>
+</div>
+
+<!-- S3 SELECT GAME -->
+<div class="screen hidden" id="s-select">
+  <div class="select-title">🎡 ゲームを選ぼう！</div>
+  <div class="select-sub">どちらの射的で遊ぶ？</div>
+  <div class="game-cards">
+    <div class="game-card" id="card-yatai"><span class="card-badge">屋台</span><span class="game-card-icon">🏮</span><div class="game-card-title">屋台の射的</div><div class="game-card-desc">キャラクターが的を持って左右に歩く！<br>動く的を狙い撃て！</div></div>
+    <div class="game-card" id="card-shelf"><span class="card-badge">棚</span><span class="game-card-icon">🎯</span><div class="game-card-title">棚ならべ射的</div><div class="game-card-desc">棚に並んだ的をどんどん撃ち落とそう！<br>的は倒すとまた並ぶ！</div></div>
+  </div>
+</div>
+
+<!-- S4 DIFFICULTY -->
+<div class="screen hidden" id="s-diff">
+  <div class="diff-title">⚙️ 難易度を選ぼう！</div>
+  <div class="diff-sub" id="diff-sub">選んだゲーム: 屋台の射的</div>
+  <div class="diff-cards">
+    <div class="diff-card diff-easy" data-diff="easy"><div class="diff-icon">🌱</div><div class="diff-name">やさしい</div><div class="diff-desc">初心者向け<br>時間も長め<br>　</div></div>
+    <div class="diff-card diff-normal" data-diff="normal"><div class="diff-icon">⭐</div><div class="diff-name">ふつう</div><div class="diff-desc">バランスよく<br>ちょうどいい難易度<br>　</div></div>
+    <div class="diff-card diff-hard" data-diff="hard"><div class="diff-icon">🔥</div><div class="diff-name">むずかしい</div><div class="diff-desc">上級者向け！<br>時間も短め<br>　</div></div>
+  </div>
+</div>
+
+<!-- S5 OPENING -->
+<div class="screen hidden" id="s-opening">
+  <div class="curtain-wrap"><div class="curtain-l" id="curtain-l"></div><div class="curtain-r" id="curtain-r"></div></div>
+  <div class="opening-content">
+    <div class="opening-welcome" id="op-welcome">ようこそ！</div>
+    <div class="opening-name" id="op-name">PLAYER</div>
+    <div class="opening-mode" id="op-mode">屋台の射的 ／ ふつう</div>
+    <div class="opening-ready" id="op-ready">準備はいいか！？</div>
+  </div>
+</div>
+
+<!-- S6 RANKING -->
+<div class="screen hidden" id="s-ranking">
+  <div class="rank-title">🏆 ランキング</div>
+  <div class="rank-sub" id="rank-sub">今回のスコア記録！タップで次へ</div>
+  <div class="rank-tabs-wrap">
+    <div class="rank-mode-tabs">
+      <button class="rank-mode-tab active" data-mode="yatai">🏮 屋台</button>
+      <button class="rank-mode-tab" data-mode="tana">🎯 棚</button>
+    </div>
+    <div class="rank-diff-tabs">
+      <button class="rank-diff-tab active" data-diff="easy">🌱 やさしい</button>
+      <button class="rank-diff-tab" data-diff="normal">⭐ ふつう</button>
+      <button class="rank-diff-tab" data-diff="hard">🔥 むずかしい</button>
+    </div>
+  </div>
+  <div class="rank-table-wrap">
+    <table class="rank-table">
+      <thead><tr><th style="width:40px">順位</th><th>名前</th><th>スコア</th><th>命中率</th></tr></thead>
+      <tbody id="rank-tbody"></tbody>
+    </table>
+    <div class="rank-empty hidden" id="rank-empty">まだ記録がありません</div>
+  </div>
+  <div class="rank-tap-hint">📱 タップ / クリックで結果へ</div>
+</div>
+
+<!-- S7 THANKS -->
+<div class="screen hidden" id="s-thanks">
+  <div class="thanks-fw" id="thanks-fw"></div>
+  <div class="thanks-inner">
+    <div class="thanks-result-title">🎉 GAME CLEAR! 🎉</div>
+    <div id="thanks-player"></div>
+    <div id="thanks-score">0</div>
+    <div id="thanks-rank"></div>
+    <div id="thanks-stats"></div>
+    <div class="thanks-msg">遊んでくれてありがとう！<br>また来てね！🎊</div>
+    <div class="thanks-tap">タップ / クリックでタイトルへ</div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════
+// STARS + LANTERNS
+// ═══════════════════════════════════
+(function(){
+  const cv=document.getElementById('stars-canvas');
+  cv.width=window.innerWidth;cv.height=window.innerHeight;
+  const ctx=cv.getContext('2d');
+  for(let i=0;i<120;i++){
+    ctx.beginPath();
+    const x=Math.random()*cv.width,y=Math.random()*cv.height*.55;
+    const r=Math.random()*1.5+.3;
+    ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,255,240,${.3+Math.random()*.7})`;
+    ctx.fill();
+  }
+  const g=document.getElementById('lanterns');
+  const lx=[100,200,300,450,550,650,750,900,1000,1100];
+  const cols=['#e74c3c','#f39c12','#e74c3c','#3498db','#f39c12','#e74c3c','#3498db','#f39c12','#e74c3c','#3498db'];
+  lx.forEach((x,i)=>{
+    const c=cols[i];
+    g.innerHTML+=`<ellipse cx="${x}" cy="102" rx="14" ry="20" fill="${c}" opacity=".95"/>
+    <rect x="${x-3}" y="82" width="6" height="8" fill="#c89040" rx="2"/>
+    <line x1="${x}" y1="76" x2="${x}" y2="82" stroke="#c89040" stroke-width="2"/>
+    <ellipse cx="${x}" cy="106" rx="10" ry="5" fill="white" opacity=".15"/>`;
+  });
+  const gl=document.getElementById('lantern-glow-layer');
+  lx.forEach((x,i)=>{
+    const d=document.createElement('div');
+    const pct=x/1200*100;
+    d.style.cssText=`position:absolute;left:${pct}%;top:${102/700*100}%;width:60px;height:60px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,${cols[i]}55 0%,transparent 70%);animation:lanternPulse ${1.5+i*.2}s ease-in-out infinite;`;
+    gl.appendChild(d);
+  });
+})();
+
+// ═══════════════════════════════════
+// VIRTUAL KEYBOARD
+// ═══════════════════════════════════
+const VKB=[['A','B','C','D','E','F','G','H','I','J'],['K','L','M','N','O','P','Q','R','S','T'],['U','V','W','X','Y','Z','1','2','3','4']];
+VKB.forEach((row,ri)=>{
+  const el=document.getElementById('vkb-r'+(ri+1));
+  row.forEach(k=>{const d=document.createElement('div');d.className='vkb-key';d.dataset.key=k;d.textContent=k;el.appendChild(d);});
+});
+document.getElementById('vkb').addEventListener('pointerdown',e=>{
+  const key=e.target.closest('.vkb-key');if(!key)return;
+  key.classList.add('pressed');setTimeout(()=>key.classList.remove('pressed'),150);
+  handleKey(key.dataset.key);
+});
+
+// ═══════════════════════════════════
+// STATE
+// ═══════════════════════════════════
+let gameMode='yatai', difficulty='normal';
+let score=0, timeLeft=60, hitCount=0, totalShots=0, gameRunning=false;
+let combo=0, lastHitTime=0;
+let activeTargets=[], walkers=[], gameTimer=null, spawnTimer=null;
+let wiiDevice=null, wiiX=0.5, wiiY=0.5;
+
+// ── multi-player state ──
+let playerCount=1;
+let playerNames=[];        // 全プレイヤー名
+let currentPlayerIndex=0;  // 今入力中のプレイヤー
+
+const BALL_COLORS=['#FF3B3B','#3B8BFF','#FFD700','#3BDD55','#FF8C00','#CC44FF','#FF69B4','#00CED1'];
+const YATAI_CHARS_DEFAULT=[
+  {char:'🐷',pts:100,weight:10,speedMult:1.0},
+  {char:'🐔',pts:200,weight:10,speedMult:1.0},
+  {char:'🦆',pts:300,weight:10,speedMult:1.0},
+  {char:'🦊',pts:500,weight:8,speedMult:1.0},
+  {char:'🦕',pts:400,weight:8,speedMult:1.0},
+  {char:'🤖',pts:800,weight:5,speedMult:1.0},
+  {char:'👽',pts:600,weight:6,speedMult:1.0},
+  {char:'⭐',pts:1000,weight:3,speedMult:1.0},
+];
+const SHELF_DATA_DEFAULT=[
+  {emoji:'🎈',pts:100,weight:10},
+  {emoji:'🧸',pts:150,weight:10},
+  {emoji:'🎪',pts:200,weight:8},
+  {emoji:'🦄',pts:300,weight:7},
+  {emoji:'🌟',pts:400,weight:5},
+  {emoji:'💎',pts:800,weight:3},
+  {emoji:'🏆',pts:1000,weight:2},
+];
+const DIFF_DEFAULT={
+  easy:  {time:80, walkerSpeed:1.5, spawnMs:2500, maxWalkers:40, shelfRows:3, shelfCols:4},
+  normal:{time:60, walkerSpeed:3.5, spawnMs:1500, maxWalkers:30, shelfRows:3, shelfCols:5},
+  hard:  {time:45, walkerSpeed:6.0, spawnMs:750,  maxWalkers:15, shelfRows:3, shelfCols:7},
+};
+
+// コメントのデフォルト（難易度別・スコア帯5段階）
+// threshold: そのランクの最低スコア（最上位は上限なし、最下位は0固定）
+const COMMENTS_DEFAULT={
+  easy:[
+    {emoji:'🏆', threshold:50000, text:'WOODY HERO!'},
+    {emoji:'🥇', threshold:30000, text:'BUZZレベル！'},
+    {emoji:'🥈', threshold:15000, text:'ジェシー★'},
+    {emoji:'🥉', threshold:5000,  text:'グッドショット！'},
+    {emoji:'😊', threshold:0,     text:'また挑戦！'},
+  ],
+  normal:[
+    {emoji:'🏆', threshold:50000, text:'WOODY HERO!'},
+    {emoji:'🥇', threshold:30000, text:'BUZZレベル！'},
+    {emoji:'🥈', threshold:15000, text:'ジェシー★'},
+    {emoji:'🥉', threshold:5000,  text:'グッドショット！'},
+    {emoji:'😊', threshold:0,     text:'また挑戦！'},
+  ],
+  hard:[
+    {emoji:'🏆', threshold:50000, text:'WOODY HERO!'},
+    {emoji:'🥇', threshold:30000, text:'BUZZレベル！'},
+    {emoji:'🥈', threshold:15000, text:'ジェシー★'},
+    {emoji:'🥉', threshold:5000,  text:'グッドショット！'},
+    {emoji:'😊', threshold:0,     text:'また挑戦！'},
+  ],
+};
+
+let commentDiff='easy';
+
+function renderCommentSection(){
+  const area=document.getElementById('comment-edit-area');
+  const list=SETTINGS.comments[commentDiff];
+  area.innerHTML=list.map((c,i)=>{
+    const isLast=i===list.length-1;
+    const thresholdCell=isLast
+      ? `<div style="font-size:12px;color:#a07840;min-width:110px;text-align:center;">0pt未満（それ以外）</div>`
+      : `<div style="display:flex;align-items:center;gap:3px;min-width:110px;">
+           <input type="number" value="${c.threshold}" min="1" step="100"
+             data-ci="${i}" data-field="threshold"
+             oninput="updateComment(this)"
+             style="width:80px;font-family:'Nunito',sans-serif;font-size:13px;padding:4px 6px;border-radius:6px;border:1.5px solid #c8a86a;background:#fffbe8;color:#5a3a10;outline:none;">
+           <span style="font-size:12px;color:#a07840;">pt以上</span>
+         </div>`;
+    return `
+    <div class="s-row" style="align-items:center;gap:8px;">
+      <div style="font-size:22px;width:28px;text-align:center;">${c.emoji}</div>
+      ${thresholdCell}
+      <input type="text" value="${c.text}" data-ci="${i}" data-field="text"
+        oninput="updateComment(this)"
+        style="flex:1;font-family:'Nunito',sans-serif;font-size:14px;padding:5px 10px;border-radius:8px;border:1.5px solid #c8a86a;background:#fffbe8;color:#5a3a10;outline:none;">
+    </div>`;
+  }).join('');
+}
+
+function updateComment(el){
+  const i=+el.dataset.ci, field=el.dataset.field;
+  if(field==='threshold') SETTINGS.comments[commentDiff][i].threshold=parseInt(el.value)||0;
+  else SETTINGS.comments[commentDiff][i].text=el.value;
+}
+
+document.querySelectorAll('[data-cd]').forEach(t=>{
+  t.addEventListener('click',()=>{
+    commentDiff=t.dataset.cd;
+    document.querySelectorAll('[data-cd]').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    renderCommentSection();
+  });
+});
+const SETTINGS_KEY='tsm_settings_v1';
+function loadSettings(){
+  try{
+    const s=JSON.parse(localStorage.getItem(SETTINGS_KEY));
+    if(s&&s.yatai&&s.shelf&&s.diff){
+      if(!s.comments) s.comments=JSON.parse(JSON.stringify(COMMENTS_DEFAULT));
+      return s;
+    }
+  }catch(e){}
+  return {
+    yatai: YATAI_CHARS_DEFAULT.map(c=>({...c})),
+    shelf: SHELF_DATA_DEFAULT.map(c=>({...c})),
+    diff:  JSON.parse(JSON.stringify(DIFF_DEFAULT)),
+    comments: JSON.parse(JSON.stringify(COMMENTS_DEFAULT)),
+  };
+}
+function saveSettings(s){try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(s));}catch(e){}}
+
+let SETTINGS=loadSettings();
+// ゲームで使う配列は設定から参照
+let YATAI_CHARS=SETTINGS.yatai;
+let SHELF_DATA=SETTINGS.shelf;
+
+// weightに基づいてランダム選択
+function weightedRandom(arr){
+  const total=arr.reduce((s,x)=>s+(x.weight||1),0);
+  let r=Math.random()*total;
+  for(const x of arr){r-=(x.weight||1);if(r<=0)return x;}
+  return arr[arr.length-1];
+}
+
+// ── 設定パネル UI ──
+let settingsDiff='easy';
+const settingsOverlay=document.getElementById('settings-overlay');
+// 設定パネル：S+E+T 同時押しで開く
+(()=>{
+  const combo=new Set(['s','e','t']);
+  const held=new Set();
+  document.addEventListener('keydown',e=>{
+    held.add(e.key.toLowerCase());
+    if([...combo].every(k=>held.has(k))){
+      held.clear();
+      SETTINGS=loadSettings();YATAI_CHARS=SETTINGS.yatai;SHELF_DATA=SETTINGS.shelf;
+      renderSettingsPanel();settingsOverlay.classList.add('open');
+    }
+  });
+  document.addEventListener('keyup',e=>held.delete(e.key.toLowerCase()));
+})();
+document.getElementById('settings-close').addEventListener('click',()=>settingsOverlay.classList.remove('open'));
+settingsOverlay.addEventListener('click',e=>{if(e.target===settingsOverlay)settingsOverlay.classList.remove('open');});
+
+document.querySelectorAll('.s-diff-tab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    settingsDiff=t.dataset.d;
+    document.querySelectorAll('.s-diff-tab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    renderDiffSection();
+  });
+});
+
+function renderSettingsPanel(){
+  renderDiffSection();
+  renderYataiSection();
+  renderShelfSection();
+  renderCommentSection();
+}
+
+function renderDiffSection(){
+  const area=document.getElementById('diff-settings-area');
+  const d=SETTINGS.diff[settingsDiff];
+  const fields=[
+    {key:'time',label:'制限時間(秒)',min:10,max:180,step:5},
+    {key:'walkerSpeed',label:'歩行速度(基準)',min:0.5,max:15,step:0.5},
+    {key:'spawnMs',label:'出現間隔(ms)',min:300,max:5000,step:100},
+    {key:'maxWalkers',label:'最大キャラ数',min:1,max:80,step:1},
+    {key:'shelfRows',label:'棚の行数',min:1,max:6,step:1},
+    {key:'shelfCols',label:'棚の列数',min:2,max:12,step:1},
+  ];
+  area.innerHTML=fields.map(f=>`
+    <div class="s-row">
+      <div class="s-label">${f.label}</div>
+      <div class="s-field">
+        <input type="range" min="${f.min}" max="${f.max}" step="${f.step}" value="${d[f.key]}"
+          data-dtype="${settingsDiff}" data-key="${f.key}"
+          oninput="updateDiffVal(this)">
+        <div class="s-val" id="dv-${settingsDiff}-${f.key}">${d[f.key]}</div>
+      </div>
+    </div>`).join('');
+}
+
+function updateDiffVal(el){
+  const {dtype,key}=el.dataset;
+  const v=parseFloat(el.value);
+  SETTINGS.diff[dtype][key]=v;
+  document.getElementById('dv-'+dtype+'-'+key).textContent=v;
+}
+
+function renderYataiSection(){
+  const area=document.getElementById('yatai-char-settings');
+  area.innerHTML=SETTINGS.yatai.map((c,i)=>`
+    <div class="s-row">
+      <div class="s-char">${c.char}</div>
+      <div class="s-label">${c.pts}pt</div>
+      <div class="s-field">
+        <div class="s-field-label">出現率(重み)</div>
+        <input type="range" min="0" max="20" step="1" value="${c.weight}"
+          data-idx="${i}" data-field="weight" oninput="updateYatai(this)">
+        <div class="s-val" id="yw-${i}">${c.weight}</div>
+      </div>
+      <div class="s-field">
+        <div class="s-field-label">速度倍率</div>
+        <input type="range" min="0.2" max="3.0" step="0.1" value="${c.speedMult}"
+          data-idx="${i}" data-field="speedMult" oninput="updateYatai(this)">
+        <div class="s-val" id="ys-${i}">${c.speedMult.toFixed(1)}x</div>
+      </div>
+    </div>`).join('');
+}
+
+function updateYatai(el){
+  const i=+el.dataset.idx,f=el.dataset.field,v=parseFloat(el.value);
+  SETTINGS.yatai[i][f]=v;
+  if(f==='weight') document.getElementById('yw-'+i).textContent=v;
+  else document.getElementById('ys-'+i).textContent=v.toFixed(1)+'x';
+}
+
+function renderShelfSection(){
+  const area=document.getElementById('shelf-item-settings');
+  area.innerHTML=SETTINGS.shelf.map((c,i)=>`
+    <div class="s-row">
+      <div class="s-char">${c.emoji}</div>
+      <div class="s-label">${c.pts}pt</div>
+      <div class="s-field">
+        <div class="s-field-label">出現率(重み)</div>
+        <input type="range" min="0" max="20" step="1" value="${c.weight}"
+          data-idx="${i}" oninput="updateShelf(this)">
+        <div class="s-val" id="sw-${i}">${c.weight}</div>
+      </div>
+    </div>`).join('');
+}
+
+function updateShelf(el){
+  const i=+el.dataset.idx,v=+el.value;
+  SETTINGS.shelf[i].weight=v;
+  document.getElementById('sw-'+i).textContent=v;
+}
+
+document.getElementById('s-btn-save').addEventListener('click',()=>{
+  saveSettings(SETTINGS);YATAI_CHARS=SETTINGS.yatai;SHELF_DATA=SETTINGS.shelf;
+  const msg=document.getElementById('s-saved-msg');msg.classList.add('show');
+  setTimeout(()=>{msg.classList.remove('show');settingsOverlay.classList.remove('open');},900);
+});
+
+document.getElementById('s-btn-reset').addEventListener('click',()=>{
+  SETTINGS={
+    yatai:YATAI_CHARS_DEFAULT.map(c=>({...c})),
+    shelf:SHELF_DATA_DEFAULT.map(c=>({...c})),
+    diff:JSON.parse(JSON.stringify(DIFF_DEFAULT)),
+    comments:JSON.parse(JSON.stringify(COMMENTS_DEFAULT)),
+  };
+  saveSettings(SETTINGS);YATAI_CHARS=SETTINGS.yatai;SHELF_DATA=SETTINGS.shelf;
+  renderSettingsPanel();
+});
+
+// ═══════════════════════════════════
+// SCREEN MANAGER
+// ═══════════════════════════════════
+const SCREENS=['s-title','s-player-count','s-name','s-select','s-diff','s-opening','s-ranking','s-thanks'];
+function showScreen(id,cb){
+  SCREENS.forEach(sid=>{
+    const el=document.getElementById(sid);
+    if(!el||sid===id)return;
+    if(!el.classList.contains('hidden')){
+      el.classList.add('out');
+      setTimeout(()=>{el.classList.add('hidden');el.classList.remove('out');},450);
+    }
+  });
+  setTimeout(()=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    el.classList.remove('hidden','out');
+    if(cb)cb();
+  },200);
+}
+
+// ═══════════════════════════════════
+// PLAYER COUNT
+// ═══════════════════════════════════
+document.getElementById('press-start-btn').addEventListener('click',()=>showScreen('s-player-count'));
+document.querySelectorAll('.pc-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    playerCount=Number(btn.dataset.count);
+    showScreen('s-name',()=>buildNameInputs());
+  });
+});
+
+// ═══════════════════════════════════
+// NAME INPUT
+// ═══════════════════════════════════
+function buildNameInputs(){
+  playerNames=Array(playerCount).fill('');
+  currentPlayerIndex=0;
+  const container=document.getElementById('multi-name-container');
+  container.innerHTML='';
+  const title=document.getElementById('name-screen-title');
+  title.textContent=playerCount===1?'🎟 プレイヤー名を入力！':`🎟 プレイヤー名を入力！（${playerCount}人）`;
+
+  for(let i=0;i<playerCount;i++){
+    const card=document.createElement('div');
+    card.className='name-card';
+    card.innerHTML=`<div class="name-card-label">PLAYER ${i+1}</div><div class="name-card-text" id="nc-${i}"></div>`;
+    container.appendChild(card);
+  }
+  updateActiveHighlight();
+}
+
+function updateActiveHighlight(){
+  for(let i=0;i<playerCount;i++){
+    const el=document.getElementById('nc-'+i);
+    if(!el)continue;
+    el.classList.toggle('active-input',i===currentPlayerIndex);
+    // show cursor only on active
+    el.innerHTML=playerNames[i]+(i===currentPlayerIndex?'<span id="name-cursor-blink"></span>':'');
+  }
+}
+
+function handleKey(k){
+  let name=playerNames[currentPlayerIndex]||'';
+  if(k==='BS') name=name.slice(0,-1);
+  else if(k==='SPACE'){if(name.length<8)name+=' ';}
+  else{if(name.length<8)name+=k;}
+  playerNames[currentPlayerIndex]=name;
+  updateActiveHighlight();
+}
+
+function advancePlayer(){
+  if(currentPlayerIndex<playerCount-1){
+    currentPlayerIndex++;
+    updateActiveHighlight();
+  } else {
+    // all names entered → proceed
+    const displayName=playerNames[0]||'PLAYER';
+    document.getElementById('player-name-hud').textContent=displayName;
+    showScreen('s-select');
+  }
+}
+
+document.addEventListener('keydown',e=>{
+  const el=document.getElementById('s-name');
+  if(!el||el.classList.contains('hidden'))return;
+  if(e.key==='Backspace') handleKey('BS');
+  else if(e.key==='Enter') advancePlayer();
+  else if(e.key===' '){e.preventDefault();handleKey('SPACE');}
+  else if(/^[a-zA-Z0-9]$/.test(e.key)) handleKey(e.key.toUpperCase());
+});
+document.getElementById('name-ok-btn').addEventListener('click',advancePlayer);
+
+// ═══════════════════════════════════
+// GAME SELECT
+// ═══════════════════════════════════
+document.getElementById('card-yatai').addEventListener('click',()=>{gameMode='yatai';showScreen('s-diff');document.getElementById('diff-sub').textContent='選んだゲーム: 🏮 屋台の射的';});
+document.getElementById('card-shelf').addEventListener('click',()=>{gameMode='shelf';showScreen('s-diff');document.getElementById('diff-sub').textContent='選んだゲーム: 🎯 棚ならべ射的';});
+
+// ═══════════════════════════════════
+// DIFFICULTY SELECT
+// ═══════════════════════════════════
+document.querySelectorAll('.diff-card').forEach(el=>{
+  el.addEventListener('click',()=>{
+    difficulty=el.dataset.diff;
+    showScreen('s-opening');
+    setTimeout(()=>playOpening(),50);
+  });
+});
+
+// ═══════════════════════════════════
+// OPENING ANIMATION
+// ═══════════════════════════════════
+function playOpening(){
+  const cl=document.getElementById('curtain-l'),cr=document.getElementById('curtain-r');
+  cl.classList.remove('open');cr.classList.remove('open');
+  const displayName=playerNames.filter(n=>n.trim()).join(' & ')||'PLAYER';
+  document.getElementById('op-name').textContent=displayName;
+  const modeLabel=gameMode==='yatai'?'🏮 屋台の射的':'🎯 棚ならべ射的';
+  const diffLabel={'easy':'やさしい','normal':'ふつう','hard':'むずかしい'}[difficulty];
+  document.getElementById('op-mode').textContent=modeLabel+' ／ '+diffLabel;
+  ['op-welcome','op-name','op-mode','op-ready'].forEach(id=>{
+    const e=document.getElementById(id);e.style.animation='none';void e.offsetWidth;e.style.animation='';
+  });
+  setTimeout(()=>{cl.classList.add('open');cr.classList.add('open');},1600);
+  setTimeout(()=>{
+    const op=document.getElementById('s-opening');
+    op.classList.add('out');
+    setTimeout(()=>{op.classList.add('hidden');op.classList.remove('out');startCountdown();},450);
+  },4200);
+}
+
+// ═══════════════════════════════════
+// WII REMOTE
+// ═══════════════════════════════════
+document.getElementById('wii-btn').addEventListener('click',connectWii);
+async function connectWii(){
+  if(!navigator.hid){alert('WebHID非対応。Chrome/Chromiumを使ってください。');return;}
+  try{
+    const devs=await navigator.hid.requestDevice({filters:[{vendorId:0x057e,productId:0x0306},{vendorId:0x057e,productId:0x0330}]});
+    if(!devs.length)return;
+    wiiDevice=devs[0];await wiiDevice.open();
+    await wiiDevice.sendReport(0x12,new Uint8Array([0x00,0x37]));
+    await wiiDevice.sendReport(0x13,new Uint8Array([0x04]));
+    await wiiDevice.sendReport(0x1a,new Uint8Array([0x04]));
+    const s=document.getElementById('wii-status');s.textContent='🎮 Wiiリモコン: 接続済';s.classList.add('connected');
+    wiiDevice.addEventListener('inputreport',handleWiiInput);
+  }catch(e){console.log('Wii err',e);}
+}
+function handleWiiInput(e){
+  const d=new DataView(e.data.buffer);
+  if((d.getUint8(1)&0x04)&&gameRunning){
+    const gw=gameArea.offsetWidth,gh=gameArea.offsetHeight;
+    shootAt(wiiX*gw,72+wiiY*gh);
+  }
+  if(e.reportId===0x37&&e.data.byteLength>=16){
+    try{
+      const irX=((d.getUint8(8)&0x30)<<4)|d.getUint8(6);
+      const irY=((d.getUint8(8)&0xC0)<<2)|d.getUint8(7);
+      if(irX!==0x3FF&&irY!==0x3FF){
+        wiiX=1-irX/1023;wiiY=irY/767;
+        const gw=gameArea.offsetWidth,gh=gameArea.offsetHeight;
+        cursorEl.style.left=(wiiX*gw)+'px';cursorEl.style.top=(72+wiiY*gh)+'px';
+      }
+    }catch(_){}
+  }
+}
+
+// ═══════════════════════════════════
+// SHOOT
+// ═══════════════════════════════════
+const gameArea=document.getElementById('game-area'),cursorEl=document.getElementById('cursor');
+const scoreEl=document.getElementById('score-display'),timerWrap=document.getElementById('timer-display'),timerVal=document.getElementById('timer-value');
+document.addEventListener('mousemove',e=>{cursorEl.style.left=e.clientX+'px';cursorEl.style.top=e.clientY+'px';});
+document.addEventListener('click',e=>{if(gameRunning)shootAt(e.clientX,e.clientY);});
+
+function shootAt(x,y){
+  if(!gameRunning)return;
+  totalShots++;
+  cursorEl.classList.remove('shooting');void cursorEl.offsetWidth;cursorEl.classList.add('shooting');
+  setTimeout(()=>cursorEl.classList.remove('shooting'),150);
+  const col=BALL_COLORS[Math.floor(Math.random()*BALL_COLORS.length)];
+  const sx=window.innerWidth/2,sy=window.innerHeight-60;
+  const ball=document.createElement('div');
+  ball.style.cssText=`position:fixed;border-radius:50%;pointer-events:none;z-index:95;background:radial-gradient(circle at 35% 30%,white,${col} 55%,rgba(0,0,0,.4));box-shadow:0 2px 8px rgba(0,0,0,.45);transform:translate(-50%,-50%);`;
+  document.body.appendChild(ball);
+  const steps=14,intv=220/steps;let step=0;
+  const iv=setInterval(()=>{
+    step++;const t=step/steps,ease=t<.5?2*t*t:-1+(4-2*t)*t;
+    ball.style.left=(sx+(x-sx)*ease)+'px';ball.style.top=(sy+(y-sy)*ease)+'px';
+    const sz=30-20*ease;ball.style.width=sz+'px';ball.style.height=sz+'px';ball.style.opacity=String(1-ease*.3);
+    if(step>=steps){
+      clearInterval(iv);ball.remove();
+      checkHit(x,y);
+      const burst=document.createElement('div');burst.className='shoot-burst';burst.style.left=x+'px';burst.style.top=y+'px';
+      burst.innerHTML=`<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="10" stroke="${col}" stroke-width="3"/><line x1="24" y1="4" x2="24" y2="13" stroke="${col}" stroke-width="2.5"/><line x1="24" y1="35" x2="24" y2="44" stroke="${col}" stroke-width="2.5"/><line x1="4" y1="24" x2="13" y2="24" stroke="${col}" stroke-width="2.5"/><line x1="35" y1="24" x2="44" y2="24" stroke="${col}" stroke-width="2.5"/><line x1="10" y1="10" x2="16" y2="16" stroke="${col}" stroke-width="2"/><line x1="32" y1="32" x2="38" y2="38" stroke="${col}" stroke-width="2"/><line x1="38" y1="10" x2="32" y2="16" stroke="${col}" stroke-width="2"/><line x1="16" y1="32" x2="10" y2="38" stroke="${col}" stroke-width="2"/></svg>`;
+      document.body.appendChild(burst);setTimeout(()=>burst.remove(),350);
+    }
+  },intv);
+}
+
+function checkHit(x,y){
+  for(const w of [...walkers]){
+    const r=w.el.getBoundingClientRect();
+    if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom){hitWalker(w,x,y);return;}
+  }
+  for(const t of [...activeTargets]){
+    const r=t.el.getBoundingClientRect();
+    if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom){hitTarget(t,x,y);return;}
+  }
+}
+
+// 共有AudioContext
+const _AC=new(window.AudioContext||window.webkitAudioContext)();
+
+// ── ヒット音：コンボに応じてバリエーションが変わる ──
+function playHit(combo){
+  try{
+    const ac=_AC;
+    const now=ac.currentTime;
+    const c=Math.min(combo,12);
+
+    if(c<=3){
+      // コンボ1-3：明るいポップ音（低めで耳に優しい）
+      const freqs=[260,320,380];
+      const f=freqs[c-1]||260;
+      const o=ac.createOscillator();
+      const g=ac.createGain();
+      o.type='sine';
+      o.frequency.setValueAtTime(f,now);
+      o.frequency.exponentialRampToValueAtTime(f*1.4,now+0.08);
+      g.gain.setValueAtTime(0.28,now);
+      g.gain.exponentialRampToValueAtTime(0.001,now+0.18);
+      o.connect(g);g.connect(ac.destination);
+      o.start(now);o.stop(now+0.18);
+
+    } else if(c<=7){
+      // コンボ4-7：2音の和音でリッチに
+      const base=[320,360,400,440][c-4]||320;
+      [1, 1.25].forEach((ratio,i)=>{
+        const o=ac.createOscillator();
+        const g=ac.createGain();
+        o.type=i===0?'triangle':'sine';
+        o.frequency.setValueAtTime(base*ratio,now);
+        o.frequency.exponentialRampToValueAtTime(base*ratio*1.3,now+0.12);
+        g.gain.setValueAtTime(i===0?0.22:0.12,now);
+        g.gain.exponentialRampToValueAtTime(0.001,now+0.22);
+        o.connect(g);g.connect(ac.destination);
+        o.start(now);o.stop(now+0.22);
+      });
+
+    } else {
+      // コンボ8以上：ファンファーレ風の3連符
+      const notes=[330,415,495];
+      notes.forEach((f,i)=>{
+        const t=now+i*0.07;
+        const o=ac.createOscillator();
+        const g=ac.createGain();
+        o.type='triangle';
+        o.frequency.setValueAtTime(f,t);
+        g.gain.setValueAtTime(0.2,t);
+        g.gain.exponentialRampToValueAtTime(0.001,t+0.14);
+        o.connect(g);g.connect(ac.destination);
+        o.start(t);o.stop(t+0.14);
+      });
+    }
+  }catch(e){}
+}
+
+// ── タイマー残り10秒：焦りを煽るアラーム ──
+function playTimerBeep(timeLeft){
+  try{
+    const ac=_AC;
+    const now=ac.currentTime;
+
+    if(timeLeft>5){
+      // 残り6-10秒：2音のアラート（低→高）
+      [0, 0.09].forEach((dt,i)=>{
+        const o=ac.createOscillator();
+        const g=ac.createGain();
+        o.type='square';
+        o.frequency.setValueAtTime(i===0?380:520,now+dt);
+        g.gain.setValueAtTime(0.08,now+dt);
+        g.gain.exponentialRampToValueAtTime(0.001,now+dt+0.08);
+        o.connect(g);g.connect(ac.destination);
+        o.start(now+dt);o.stop(now+dt+0.08);
+      });
+    } else {
+      // 残り1-5秒：激しい3連アラーム＋低音ドコドコ
+      [0,0.07,0.14].forEach((dt,i)=>{
+        const o=ac.createOscillator();
+        const g=ac.createGain();
+        o.type='square';
+        o.frequency.setValueAtTime([480,560,640][i],now+dt);
+        g.gain.setValueAtTime(0.10,now+dt);
+        g.gain.exponentialRampToValueAtTime(0.001,now+dt+0.06);
+        o.connect(g);g.connect(ac.destination);
+        o.start(now+dt);o.stop(now+dt+0.06);
+      });
+      // 低音ドスン
+      const ob=ac.createOscillator();
+      const gb=ac.createGain();
+      ob.type='sine';
+      ob.frequency.setValueAtTime(80,now);
+      ob.frequency.exponentialRampToValueAtTime(40,now+0.18);
+      gb.gain.setValueAtTime(0.18,now);
+      gb.gain.exponentialRampToValueAtTime(0.001,now+0.18);
+      ob.connect(gb);gb.connect(ac.destination);
+      ob.start(now);ob.stop(now+0.18);
+    }
+  }catch(e){}
+}
+
+function beep(f=500,d=0.06){
+  try{
+    const ac=_AC,now=ac.currentTime;
+    const o=ac.createOscillator(),g=ac.createGain();
+    o.frequency.value=f;o.connect(g);g.connect(ac.destination);
+    o.start(now);g.gain.setValueAtTime(0.1,now);
+    g.gain.exponentialRampToValueAtTime(0.001,now+d);o.stop(now+d);
+  }catch(e){}
+}
+
+function showPopup(pts,x,y){
+  const colors=['#FFD700','#FF6B35','#fff176','#ff80ab'];
+  const now=Date.now();combo=(now-lastHitTime<2000)?combo+1:1;lastHitTime=now;
+  pts=Math.floor(pts*(1+Math.min(combo,10)*0.1));
+  playHit(combo);
+  const pop=document.createElement('div');pop.className='score-popup';
+  pop.style.color=colors[Math.floor(Math.random()*colors.length)];
+  pop.style.left=(x-25)+'px';pop.style.top=(y-10)+'px';
+  pop.textContent='+'+pts.toLocaleString()+(combo>1?' '+combo+'COMBO!':'');
+  document.body.appendChild(pop);setTimeout(()=>pop.remove(),900);
+  score+=pts;hitCount++;scoreEl.textContent=score.toLocaleString();
+}
+
+// ═══════════════════════════════════
+// YATAI MODE
+// ═══════════════════════════════════
+function hitWalker(w,x,y){
+  if(w.hit)return;w.hit=true;
+  showPopup(w.pts,x,y);
+  w.el.querySelector('.walker-char').style.animation='walkerPop .4s forwards';
+  setTimeout(()=>{w.el.remove();walkers=walkers.filter(a=>a!==w);},400);
+}
+
+function spawnWalker(){
+  if(!gameRunning)return;
+  const d=SETTINGS.diff[difficulty];
+  if(walkers.length>=d.maxWalkers)return;
+  const def=weightedRandom(YATAI_CHARS);
+  const el=document.createElement('div');el.className='walker';
+  const char=document.createElement('div');char.className='walker-char';char.textContent=def.char;
+  const sign=document.createElement('div');sign.className='walker-sign';sign.textContent=def.pts+'pt';
+  el.appendChild(char);el.appendChild(sign);
+  const gw=gameArea.offsetWidth,gh=gameArea.offsetHeight;
+  const row=Math.floor(Math.random()*3);
+  const baseY=gh*.15+row*(gh*.2);
+  const startLeft=Math.random()<.5;
+  let posX=startLeft?-80:gw+80;
+  const posY=baseY+Math.random()*20;
+  el.style.position='absolute';el.style.left=posX+'px';el.style.top=posY+'px';
+  gameArea.appendChild(el);
+  const spd=(startLeft?1:-1)*d.walkerSpeed*(0.85+Math.random()*.3)*(def.speedMult||1.0);
+  const w={el,pts:def.pts,posX,posY,spd,hit:false};
+  walkers.push(w);
+  const mv=setInterval(()=>{
+    if(!walkers.includes(w)){clearInterval(mv);return;}
+    posX+=spd;el.style.left=posX+'px';w.posX=posX;
+    char.style.transform=spd>0?'scaleX(1)':'scaleX(-1)';
+    if(posX<-150||posX>gw+150){clearInterval(mv);el.remove();walkers=walkers.filter(a=>a!==w);}
+  },16);
+  w.mv=mv;
+}
+
+// ═══════════════════════════════════
+// SHELF MODE
+// ═══════════════════════════════════
+let shelfRows=[];
+function hitTarget(t,x,y){
+  showPopup(t.pts,x,y);
+  t.el.classList.add('hit');
+  setTimeout(()=>{
+    t.el.remove();activeTargets=activeTargets.filter(a=>a!==t);
+    if(gameMode==='shelf')setTimeout(respawnShelf,2500);
+  },350);
+}
+function buildShelf(){
+  const d=SETTINGS.diff[difficulty];
+  const gw=gameArea.offsetWidth,gh=gameArea.offsetHeight;
+  gameArea.innerHTML='';activeTargets=[];shelfRows=[];
+  const rows=d.shelfRows,cols=d.shelfCols;
+  const rowH=(gh*.65)/rows;
+  for(let r=0;r<rows;r++){
+    const rowEl=document.createElement('div');rowEl.className='shelf-row';
+    rowEl.style.top=(gh*.08+r*rowH)+'px';rowEl.style.height=rowH+'px';
+    rowEl.style.position='absolute';rowEl.style.left='0';rowEl.style.right='0';
+    const board=document.createElement('div');board.className='shelf-board';rowEl.appendChild(board);
+    gameArea.appendChild(rowEl);shelfRows.push({el:rowEl,cols});
+    for(let c=0;c<cols;c++) placeShelfTarget(rowEl,r,c,gw,cols);
+  }
+}
+function placeShelfTarget(rowEl,r,c,gw,cols){
+  const def=weightedRandom(SHELF_DATA);
+  const el=document.createElement('div');el.className='shelf-target';
+  const emoji=document.createElement('div');emoji.className='shelf-emoji';emoji.textContent=def.emoji;
+  const pts=document.createElement('div');pts.className='shelf-pts';pts.textContent=def.pts+'pt';
+  el.appendChild(emoji);el.appendChild(pts);
+  const cellW=gw/cols;
+  el.style.position='absolute';
+  el.style.left=(cellW*c+cellW*.15)+'px';
+  el.style.bottom='10px';
+  el.style.animationDuration=(2+Math.random()*1.5)+'s';
+  el.style.animationDelay=-(Math.random()*2)+'s';
+  el.dataset.slot=r+'-'+c;
+  rowEl.appendChild(el);
+  activeTargets.push({el,pts:def.pts});
+}
+function respawnShelf(){
+  if(!gameRunning)return;
+  const gw=gameArea.offsetWidth;
+  for(let tries=0;tries<20;tries++){
+    const r=Math.floor(Math.random()*shelfRows.length);
+    const row=shelfRows[r];if(!row)continue;
+    const c=Math.floor(Math.random()*row.cols);
+    if(activeTargets.some(t=>t.el.dataset.slot===r+'-'+c))continue;
+    placeShelfTarget(row.el,r,c,gw,row.cols);return;
+  }
+}
+
+// ═══════════════════════════════════
+// COUNTDOWN + GAME
+// ═══════════════════════════════════
+function startCountdown(){
+  const overlay=document.getElementById('countdown-overlay'),numEl=document.getElementById('countdown-num');
+  overlay.classList.add('show');
+  let c=3;numEl.style.color='var(--yellow)';numEl.textContent=c;
+  const cd=setInterval(()=>{
+    c--;
+    if(c>0){numEl.style.animation='none';void numEl.offsetWidth;numEl.style.animation='';numEl.textContent=c;}
+    else{clearInterval(cd);numEl.textContent='GO!';numEl.style.color='#ff4444';
+      setTimeout(()=>{overlay.classList.remove('show');beginGame();},650);}
+  },800);
+}
+
+function beginGame(){
+  score=0;hitCount=0;totalShots=0;combo=0;gameRunning=true;
+  const d=SETTINGS.diff[difficulty];
+  timeLeft=d.time;
+  scoreEl.textContent='0';timerVal.textContent=d.time;timerWrap.classList.remove('urgent');
+  walkers=[];activeTargets=[];gameArea.innerHTML='';
+  document.getElementById('bg').style.background='linear-gradient(180deg,#0a0420 0%,#1a0a3a 30%,#2a1050 55%,#3d1a1a 75%,#2a1208 100%)';
+  if(gameMode==='yatai'){
+    spawnTimer=setInterval(spawnWalker,d.spawnMs);
+    for(let i=0;i<2;i++)setTimeout(spawnWalker,i*400);
+  } else {
+    buildShelf();
+  }
+  gameTimer=setInterval(()=>{
+    timeLeft--;timerVal.textContent=timeLeft;
+    if(timeLeft<=10){timerWrap.classList.add('urgent');playTimerBeep(timeLeft);}
+    if(timeLeft<=0)endGame();
+  },1000);
+}
+
+// ═══════════════════════════════════
+// ═══════════════════════════════════
+// END GAME + RANKING
+// ═══════════════════════════════════
+const RANKING_KEY='tsm_ranking_v2';
+
+// ランキングデータ構造: { yatai:{easy:[],normal:[],hard:[]}, tana:{easy:[],normal:[],hard:[]} }
+function loadRanking(){
+  try{
+    const d=JSON.parse(localStorage.getItem(RANKING_KEY));
+    if(d&&d.yatai&&d.tana) return d;
+  }catch{}
+  return {yatai:{easy:[],normal:[],hard:[]},tana:{easy:[],normal:[],hard:[]}};
+}
+function saveRanking(r){try{localStorage.setItem(RANKING_KEY,JSON.stringify(r));}catch{}}
+
+// 現在表示中タブ状態
+let rankViewMode='yatai';
+let rankViewDiff='easy';
+
+function endGame(){
+  clearInterval(gameTimer);clearInterval(spawnTimer);gameRunning=false;
+  walkers.forEach(w=>{try{w.el.remove();clearInterval(w.mv);}catch{}});walkers=[];
+  activeTargets.forEach(t=>{try{t.el.remove();}catch{}});activeTargets=[];
+  const acc=totalShots>0?Math.round(hitCount/totalShots*100):0;
+  const modeKey=gameMode==='yatai'?'yatai':'tana';
+  const modeLabel=gameMode==='yatai'?'屋台':'棚';
+  const diffLabel={'easy':'やさしい','normal':'ふつう','hard':'むずかしい'}[difficulty];
+  const displayName=playerNames.filter(n=>n.trim()).join(' & ')||'PLAYER';
+
+  const all=loadRanking();
+  all[modeKey][difficulty].push({name:displayName,score,acc,ts:Date.now()});
+  all[modeKey][difficulty].sort((a,b)=>b.score-a.score);
+  // スライス前に順位を確定（同スコアは同順）
+  const myRank=all[modeKey][difficulty].findIndex(r=>r.ts===all[modeKey][difficulty].find(x=>x.name===displayName&&x.score===score&&x.acc===acc)?.ts)+1||all[modeKey][difficulty].length;
+  const totalPlayers=all[modeKey][difficulty].length;
+  all[modeKey][difficulty]=all[modeKey][difficulty].slice(0,10);
+  saveRanking(all);
+
+  window._lastResult={score,acc,hitCount,totalShots,modeLabel,diffLabel,displayName,modeKey,diffKey:difficulty,myRank,totalPlayers};
+
+  // 今回プレイしたモード・難易度のタブを初期表示
+  rankViewMode=modeKey;
+  rankViewDiff=difficulty;
+  renderRankingTabs();
+  renderRankingTable(all,score);
+  showScreen('s-ranking');
+}
+
+function renderRankingTabs(){
+  document.querySelectorAll('.rank-mode-tab').forEach(t=>{
+    t.classList.toggle('active',t.dataset.mode===rankViewMode);
+  });
+  document.querySelectorAll('.rank-diff-tab').forEach(t=>{
+    t.classList.toggle('active',t.dataset.diff===rankViewDiff);
+  });
+}
+
+function renderRankingTable(all, highlight){
+  const records=(all[rankViewMode]||{})[rankViewDiff]||[];
+  const tbody=document.getElementById('rank-tbody');
+  const empty=document.getElementById('rank-empty');
+  tbody.innerHTML='';
+
+  // 今回の順位バナー（今回プレイしたモード・難易度のタブのときだけ表示）
+  const sub=document.getElementById('rank-sub');
+  const r=window._lastResult;
+  const isCurrentTab=r&&rankViewMode===r.modeKey&&rankViewDiff===r.diffKey;
+  if(isCurrentTab&&r.myRank){
+    const inTop=r.myRank<=10;
+    const rankEmoji=r.myRank===1?'🥇':r.myRank===2?'🥈':r.myRank===3?'🥉':'🎯';
+    if(inTop){
+      sub.innerHTML=`${rankEmoji} <span style="color:#FFD700;font-size:16px;font-family:'Lilita One',cursive;">${r.myRank}位</span> にランクイン！（全${r.totalPlayers}人中）　タップで次へ`;
+    } else {
+      sub.innerHTML=`${rankEmoji} 今回は <span style="color:#aad4ff;font-size:16px;font-family:'Lilita One',cursive;">${r.myRank}位</span>（全${r.totalPlayers}人中）　トップ10まであと一歩！　タップで次へ`;
+    }
+  } else {
+    sub.textContent='タップ / クリックで結果へ';
+  }
+
+  if(!records.length){empty.classList.remove('hidden');return;}
+  empty.classList.add('hidden');
+  const medals=['🥇','🥈','🥉'];
+  records.forEach((r,i)=>{
+    const tr=document.createElement('tr');
+    if(i<3)tr.classList.add('rank-'+(i+1));
+    const isNew=window._lastResult&&r.score===highlight&&r.name===window._lastResult.displayName;
+    if(isNew)tr.style.background='rgba(255,200,0,.12)';
+    tr.innerHTML=`<td><span class="rank-medal">${medals[i]||('#'+(i+1))}</span></td><td>${r.name}</td><td>${r.score.toLocaleString()}pt</td><td>${r.acc}%</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// タブ切り替えイベント
+document.querySelectorAll('.rank-mode-tab').forEach(t=>{
+  t.addEventListener('click',e=>{
+    e.stopPropagation();
+    rankViewMode=t.dataset.mode;
+    renderRankingTabs();
+    renderRankingTable(loadRanking(),window._lastResult?.score);
+  });
+});
+document.querySelectorAll('.rank-diff-tab').forEach(t=>{
+  t.addEventListener('click',e=>{
+    e.stopPropagation();
+    rankViewDiff=t.dataset.diff;
+    renderRankingTabs();
+    renderRankingTable(loadRanking(),window._lastResult?.score);
+  });
+});
+
+document.getElementById('s-ranking').addEventListener('click',showThanks);
+
+function showThanks(){
+  const r=window._lastResult||{};
+  const s=r.score||0;
+  const diffKey=r.diffKey||'easy';
+  const comments=(SETTINGS.comments||COMMENTS_DEFAULT)[diffKey]||COMMENTS_DEFAULT.easy;
+  // thresholdの降順でソートして最初にマッチしたものを使う
+  const sorted=[...comments].map((c,i)=>({...c,_i:i})).sort((a,b)=>b.threshold-a.threshold);
+  const matched=sorted.find(c=>s>=c.threshold)||comments[comments.length-1];
+  const rankText=matched.emoji+' '+matched.text;
+  const rankColors=['#FFD700','#C0C0C0','#CD7F32','#4CAF50','#87CEEB'];
+  const rankColor=rankColors[Math.min(matched._i??4, rankColors.length-1)];
+  const fw=document.getElementById('thanks-fw');fw.innerHTML='';
+  ['🎆','🎇','✨','🌟','💫','⭐'].forEach(em=>{
+    for(let i=0;i<2;i++){const f=document.createElement('div');f.className='firework';f.textContent=em;f.style.left=(Math.random()*95)+'%';f.style.animationDuration=(3+Math.random()*4)+'s';f.style.animationDelay=(Math.random()*3)+'s';fw.appendChild(f);}
+  });
+  document.getElementById('thanks-player').textContent=(r.displayName||'PLAYER')+'のスコア';
+  document.getElementById('thanks-score').textContent='0';
+  const re=document.getElementById('thanks-rank');re.textContent=rankText;re.style.color=rankColor;re.style.borderColor=rankColor;
+  document.getElementById('thanks-stats').textContent=`命中数: ${r.hitCount||0}発 ／ 発射数: ${r.totalShots||0}発 ／ 命中率: ${r.acc||0}%`;
+  showScreen('s-thanks');
+  let d=0;const step=Math.max(1,Math.ceil(s/60));
+  const co=setInterval(()=>{d=Math.min(d+step,s);document.getElementById('thanks-score').textContent=d.toLocaleString();if(d>=s)clearInterval(co);},16);
+}
+
+document.getElementById('s-thanks').addEventListener('click',()=>{
+  playerNames=[];currentPlayerIndex=0;
+  document.getElementById('bg').style.background='linear-gradient(180deg,#0a0420 0%,#1a0a3a 30%,#2a1050 55%,#3d1a1a 75%,#2a1208 100%)';
+  timerWrap.classList.remove('urgent');
+  showScreen('s-title');
+});
+</script>
+</body>
+</html>
